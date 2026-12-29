@@ -1,0 +1,2272 @@
+<!DOCTYPE html>
+<html lang="ja" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IT研究同好会 | 公式ポータルサイト</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Hiragino Kaku Gothic ProN"', '"Noto Sans JP"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <!-- Google Fonts & Font Awesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.88); }
+      60% { opacity: 1; transform: scale(1.04); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes turnGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(20, 184, 166, 0); }
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(85vh) rotate(720deg); opacity: 0; }
+    }
+    @keyframes modalPop {
+      0% { opacity: 0; transform: scale(0.75) translateY(20px); }
+      65% { opacity: 1; transform: scale(1.04) translateY(-4px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes shakeHard {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-1deg); }
+      40% { transform: translateX(8px) rotate(1deg); }
+      60% { transform: translateX(-6px) rotate(-0.5deg); }
+      80% { transform: translateX(6px) rotate(0.5deg); }
+    }
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes dangerPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .page-enter { animation: fadeSlideUp 0.35s ease-out both; }
+    .word-pop { animation: popIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .turn-active-badge { animation: turnGlow 1.8s infinite; }
+    .gameover-panel-pop { animation: modalPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .gameover-shake { animation: shakeHard 0.55s ease-in-out both; }
+    .float-icon { animation: gentleFloat 2.6s ease-in-out infinite; }
+    .timer-danger { animation: dangerPulse 0.7s ease-in-out infinite; }
+    .confetti-piece {
+      position: fixed;
+      top: 0;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 120;
+      animation: confettiFall 1.8s ease-out forwards;
+    }
+
+    /* ==================== 洗練UI・親しみやすい配色（既存構造を維持したCSS上書き） ==================== */
+    :root {
+      --club-bg: #F8FAFC;
+      --club-card: #FFFFFF;
+      --club-primary: #2563EB;
+      --club-primary-hover: #1D4ED8;
+      --club-accent: #10B981;
+      --club-text: #1E293B;
+      --club-shadow-soft: 0 10px 28px -12px rgba(37, 99, 235, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
+      --club-shadow-hover: 0 18px 36px -14px rgba(37, 99, 235, 0.22), 0 8px 18px -6px rgba(15, 23, 42, 0.08);
+    }
+
+    html:not(.dark) body {
+      background-color: var(--club-bg) !important;
+      color: var(--club-text) !important;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(37, 99, 235, 0.06), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(16, 185, 129, 0.06), transparent 32%);
+      background-attachment: fixed;
+    }
+
+    /* カード・パネル系の角丸・余白・柔らかい影 */
+    html:not(.dark) .rounded-2xl.bg-white,
+    html:not(.dark) .rounded-3xl.bg-white {
+      background-color: var(--club-card);
+      border-radius: 16px;
+      box-shadow: var(--club-shadow-soft);
+    }
+
+    /* ボタン・リンクの押しやすさ・立体感・軽快なホバー浮き上がり */
+    button,
+    a {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+    }
+
+    button:not(:disabled):hover,
+    a:hover {
+      transform: translateY(-2px);
+    }
+
+    button:not(:disabled):active,
+    a:active {
+      transform: translateY(0) scale(0.985);
+    }
+
+    /* メインボタンの爽やかなテックブルー×ミントグラデーション調整 */
+    html:not(.dark) [data-page-target="quiz"].bg-gradient-to-r,
+    html:not(.dark) #quiz-ready-btn,
+    html:not(.dark) #quiz-next-btn,
+    html:not(.dark) #quiz-retry-btn,
+    html:not(.dark) #join-form button[type="submit"] {
+      background-image: linear-gradient(135deg, #2563EB 0%, #0EA5E9 100%) !important;
+      box-shadow: 0 10px 22px -8px rgba(37, 99, 235, 0.45);
+      border-radius: 14px;
+    }
+
+    html:not(.dark) #shiritori-ready-btn,
+    html:not(.dark) #shiritori-submit-btn {
+      background-image: linear-gradient(135deg, #10B981 0%, #0EA5E9 100%) !important;
+      box-shadow: 0 10px 22px -8px rgba(16, 185, 129, 0.42);
+      border-radius: 14px;
+    }
+
+    /* 活動内容カードなどのホバー浮き上がり */
+    .club-hover-card {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+    }
+    .club-hover-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--club-shadow-hover);
+      border-color: rgba(37, 99, 235, 0.28);
+    }
+
+    /* フォーム入力欄の心地よい角丸とフォーカス感 */
+    input[type="text"],
+    input[type="email"],
+    textarea,
+    select {
+      border-radius: 12px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    html:not(.dark) input[type="text"]:focus,
+    html:not(.dark) input[type="email"]:focus,
+    html:not(.dark) textarea:focus,
+    html:not(.dark) select:focus {
+      border-color: var(--club-primary) !important;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16) !important;
+    }
+
+    /* スクロール連動フェードイン（IntersectionObserver用） */
+    .club-reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    .club-reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .club-reveal-delay-1 { transition-delay: 0.08s; }
+    .club-reveal-delay-2 { transition-delay: 0.16s; }
+    .club-reveal-delay-3 { transition-delay: 0.24s; }
+
+    /* モーション軽減設定への配慮 */
+    @media (prefers-reduced-motion: reduce) {
+      .club-reveal,
+      .club-hover-card,
+      button,
+      a {
+        transition: none !important;
+        transform: none !important;
+        opacity: 1 !important;
+      }
+    }
+
+    /* ==================== ちょっと可愛い遊びアニメーション ==================== */
+    @keyframes logoBounce {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      35% { transform: scale(1.12) rotate(-6deg); }
+      70% { transform: scale(1.06) rotate(4deg); }
+    }
+    @keyframes cuteDrift {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(6deg); }
+    }
+    @keyframes cardFlipPop {
+      0% { transform: scale(0.95) rotateX(10deg); opacity: 0.7; }
+      60% { transform: scale(1.02) rotateX(-2deg); opacity: 1; }
+      100% { transform: scale(1) rotateX(0deg); opacity: 1; }
+    }
+    .group:hover .logo-playful {
+      animation: logoBounce 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cute-float-1 { animation: cuteDrift 4.2s ease-in-out infinite; }
+    .cute-float-2 { animation: cuteDrift 5.4s ease-in-out 0.6s infinite; }
+    .cute-float-3 { animation: cuteDrift 4.8s ease-in-out 1.2s infinite; }
+    .fc-flip-pop { animation: cardFlipPop 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 font-sans antialiased">
+
+  <!-- ヘッダー（SPA風タブナビゲーション） -->
+  <header class="sticky top-0 z-50 backdrop-blur-md bg-white/85 dark:bg-slate-950/85 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- ロゴ -->
+      <button type="button" data-page-target="home" class="flex items-center gap-2.5 text-left group">
+        <div class="logo-playful w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white shadow-md shadow-cyan-500/20 group-hover:scale-105 transition-transform">
+          <i class="fa-solid fa-terminal text-sm"></i>
+        </div>
+        <div class="leading-tight">
+          <div class="font-black text-base sm:text-lg tracking-tight">IT研究同好会</div>
+          <div class="text-[10px] font-bold tracking-widest text-slate-500 dark:text-slate-400">IT RESEARCH CLUB</div>
+        </div>
+      </button>
+
+      <!-- PCナビゲーション -->
+      <nav class="hidden md:flex items-center gap-1.5" aria-label="メインナビゲーション">
+        <button type="button" data-page-target="home" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold transition-all">ホーム</button>
+        <button type="button" data-page-target="quiz" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold transition-all">ITクイズ</button>
+        <button type="button" data-page-target="shiritori" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold transition-all">ITしりとり</button>
+        <button type="button" data-page-target="flashcard" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold transition-all">単語カード</button>
+        <button type="button" data-page-target="join" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold transition-all">参加案内</button>
+      </nav>
+
+      <!-- 右側ボタン（テーマ切替） -->
+      <div class="flex items-center gap-2">
+        <button
+          id="theme-toggle"
+          type="button"
+          aria-label="ダークモード切替"
+          class="w-10 h-10 rounded-xl flex items-center justify-center bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-cyan-500 transition-colors"
+        >
+          <i id="theme-icon" class="fa-solid fa-moon text-slate-700 dark:text-amber-300"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- モバイルナビゲーション -->
+    <nav class="md:hidden flex items-center justify-around border-t border-slate-200 dark:border-slate-800 px-2 py-1.5 bg-white/95 dark:bg-slate-950/95">
+      <button type="button" data-page-target="home" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">ホーム</button>
+      <button type="button" data-page-target="quiz" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">ITクイズ</button>
+      <button type="button" data-page-target="shiritori" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">ITしりとり</button>
+      <button type="button" data-page-target="flashcard" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">単語カード</button>
+      <button type="button" data-page-target="join" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">参加案内</button>
+    </nav>
+  </header>
+
+  <!-- 退出通知などのトーストコンテナ -->
+  <div id="toast-container" class="fixed top-20 right-4 z-[90] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-1">
+
+    <!-- ==================== 1. ホーム画面 ==================== -->
+    <section id="page-home" class="page-section">
+      <!-- ヒーロー -->
+      <div class="relative max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-16 sm:pt-20 sm:pb-20 text-center overflow-hidden">
+        <!-- ぷかぷか浮かぶ遊び装飾アイコン -->
+        <span class="hidden sm:inline-flex cute-float-1 absolute top-10 left-10 w-10 h-10 rounded-2xl bg-blue-500/10 text-blue-500 items-center justify-center pointer-events-none select-none"><i class="fa-solid fa-code text-sm"></i></span>
+        <span class="hidden sm:inline-flex cute-float-2 absolute top-16 right-12 w-11 h-11 rounded-full bg-emerald-500/10 text-emerald-500 items-center justify-center pointer-events-none select-none"><i class="fa-solid fa-sparkles text-sm"></i></span>
+        <span class="hidden sm:inline-flex cute-float-3 absolute bottom-12 left-20 w-9 h-9 rounded-xl bg-cyan-500/10 text-cyan-500 items-center justify-center pointer-events-none select-none"><i class="fa-solid fa-lightbulb text-sm"></i></span>
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20 mb-6">
+          <span class="w-2 h-2 rounded-full bg-cyan-500 animate-pulse"></span>
+          立ち上げメンバー募集中！
+        </div>
+
+        <h1 class="text-4xl sm:text-6xl font-black tracking-tight leading-tight mb-6">
+          ITのこと、<br class="sm:hidden" />
+          <span class="bg-gradient-to-r from-cyan-500 to-blue-600 bg-clip-text text-transparent">ゆるく楽しく</span>語り合おう。
+        </h1>
+
+        <p class="max-w-2xl mx-auto text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed mb-10">
+          まだ始まったばかりの小さな同好会です。難しいチーム開発は一旦お休みして、
+          週1の定例会で雑談しつつ<strong>「ITクイズ」</strong>や<strong>「IT用語しりとり」</strong>で盛り上がるのがメインの活動です！
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+          <button
+            type="button"
+            data-page-target="quiz"
+            class="w-full sm:w-auto px-8 py-3.5 rounded-xl font-extrabold text-white bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 shadow-lg shadow-cyan-500/25 hover:-translate-y-0.5 transition-all"
+          >
+            <i class="fa-solid fa-circle-question mr-2"></i>ITクイズに挑戦する
+          </button>
+          <button
+            type="button"
+            data-page-target="shiritori"
+            class="w-full sm:w-auto px-8 py-3.5 rounded-xl font-extrabold text-slate-800 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:border-cyan-500 dark:hover:border-cyan-400 hover:-translate-y-0.5 transition-all shadow-sm"
+          >
+            <i class="fa-solid fa-comments mr-2 text-cyan-500"></i>ITしりとりで遊ぶ
+          </button>
+        </div>
+      </div>
+
+      <!-- 活動内容カード -->
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-20">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="w-11 h-11 rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 flex items-center justify-center mb-4">
+              <i class="fa-solid fa-mug-hot text-lg"></i>
+            </div>
+            <h2 class="text-lg font-black mb-2">週1のゆる定例会</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              雑談をメインに、4桁の定例会コードを使ってこのサイトの「ITクイズ」「ITしりとり」でオンライン対決します。
+            </p>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="w-11 h-11 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-4">
+              <i class="fa-brands fa-slack text-lg"></i>
+            </div>
+            <h2 class="text-lg font-black mb-2">普段はSlackで交流</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              毎日の軽いミニITクイズや、「最近勉強していること・頑張っていること」を各自が好き勝手に投稿しています。
+            </p>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4">
+              <i class="fa-solid fa-seedling text-lg"></i>
+            </div>
+            <h2 class="text-lg font-black mb-2">初心者・見学大歓迎</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              プログラミング経験がなくても大丈夫！Iパスや基本情報レベルの知識を楽しみながら身につけていけます。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. ITクイズ画面 ==================== -->
+    <section id="page-quiz" class="page-section hidden">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <button type="button" data-page-target="home" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-500 hover:text-cyan-600 dark:hover:text-cyan-400 mb-6 transition-colors">
+          <i class="fa-solid fa-arrow-left"></i>ホームへ戻る
+        </button>
+
+        <div class="text-center mb-8">
+          <p class="text-xs font-extrabold tracking-widest text-cyan-600 dark:text-cyan-400 uppercase mb-1">IT QUIZ</p>
+          <h1 class="text-3xl sm:text-4xl font-black tracking-tight mb-2">ITクイズ</h1>
+          <p class="text-sm text-slate-600 dark:text-slate-400">定例会の4桁コードでオンライン対決！ひとりで練習することもできます。</p>
+        </div>
+
+        <!-- ルーム入室パネル／ステータスバー（JSで描画） -->
+        <div id="quiz-room-bar" class="mb-6"></div>
+
+        <!-- クイズ本体ラッパー（未入室時は非表示） -->
+        <div id="quiz-main-content" class="hidden">
+          <!-- オンライン時のみ表示：開始前の「準備中」待機ロビー -->
+          <div id="quiz-waiting-area" class="hidden rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl shadow-slate-200/50 dark:shadow-none p-6 sm:p-10 text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 mb-5">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+              準備中…
+            </div>
+
+            <h2 class="text-2xl sm:text-3xl font-black mb-2">みんなの集合を待っています</h2>
+            <p id="quiz-waiting-message" class="text-sm text-slate-600 dark:text-slate-400 mb-6 leading-relaxed">
+              2人以上集まって、全員が「OK！」を押すとクイズがスタートします！
+            </p>
+
+            <!-- ルーム内：出題カテゴリ選択（全員にリアルタイム反映） -->
+            <div class="max-w-md mx-auto mb-6 text-left rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 p-4">
+              <div class="text-xs font-extrabold tracking-wider text-cyan-600 dark:text-cyan-400 mb-2.5 flex items-center gap-1.5">
+                <i class="fa-solid fa-layer-group"></i>出題ジャンル（全員にリアルタイム反映）
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-level="mix" class="quiz-level-btn px-3 py-2 rounded-xl text-xs font-bold transition-all bg-cyan-500 text-white">ミックス（おすすめ）</button>
+                <button type="button" data-level="beginner" class="quiz-level-btn px-3 py-2 rounded-xl text-xs font-bold transition-all bg-slate-100 dark:bg-slate-800">雑学</button>
+                <button type="button" data-level="ipass" class="quiz-level-btn px-3 py-2 rounded-xl text-xs font-bold transition-all bg-slate-100 dark:bg-slate-800">ITパスポート</button>
+                <button type="button" data-level="fe" class="quiz-level-btn px-3 py-2 rounded-xl text-xs font-bold transition-all bg-slate-100 dark:bg-slate-800">基本情報</button>
+              </div>
+            </div>
+
+            <div class="max-w-md mx-auto mb-7">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400 mb-2.5 px-1">
+                <span>参加メンバー</span>
+                <span id="quiz-waiting-count">0 人</span>
+              </div>
+              <div id="quiz-waiting-list" class="space-y-2 text-left"></div>
+            </div>
+
+            <button
+              id="quiz-ready-btn"
+              type="button"
+              class="w-full sm:w-auto px-10 py-3.5 rounded-xl font-extrabold text-base text-white bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 shadow-lg shadow-cyan-500/25 hover:-translate-y-0.5 transition-all"
+            >
+              <i class="fa-solid fa-check mr-2"></i>OK！（準備完了）
+            </button>
+          </div>
+
+          <!-- クイズプレイカード -->
+          <div id="quiz-card-wrapper" class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl shadow-slate-200/50 dark:shadow-none p-6 sm:p-8">
+            <!-- レベル切替＆スコア -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+              <div id="quiz-in-game-level-bar" class="flex flex-wrap items-center gap-2">
+                <button type="button" data-level="mix" class="quiz-level-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-cyan-500 text-white">ミックス（おすすめ）</button>
+                <button type="button" data-level="beginner" class="quiz-level-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-100 dark:bg-slate-800">雑学</button>
+                <button type="button" data-level="ipass" class="quiz-level-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-100 dark:bg-slate-800">ITパスポート</button>
+                <button type="button" data-level="fe" class="quiz-level-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-100 dark:bg-slate-800">基本情報</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold">
+                <span id="quiz-timer-badge" class="px-3 py-1.5 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
+                  <i class="fa-regular fa-clock mr-1"></i>残り <span id="quiz-timer-text">90</span>秒
+                </span>
+                <span class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                  問題 <span id="quiz-progress">1 / 10</span>
+                </span>
+                <span class="px-3 py-1.5 rounded-xl bg-cyan-500/10 text-cyan-700 dark:text-cyan-300">
+                  正解 <span id="quiz-score">0</span>
+                </span>
+                <span id="quiz-answered-badge" class="hidden px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                  <i class="fa-solid fa-users mr-1"></i><span id="quiz-answered-text">0人が回答済み</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- 制限時間プログレスバー -->
+            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mb-6">
+              <div id="quiz-timer-bar" class="h-full bg-gradient-to-r from-cyan-500 to-blue-500 transition-all duration-1000 ease-linear" style="width: 100%;"></div>
+            </div>
+
+            <!-- 問題表示 -->
+            <div id="quiz-question-area">
+              <h2 id="quiz-question-text" class="text-lg sm:text-xl font-black leading-relaxed mb-6"></h2>
+              <div id="quiz-choices" class="space-y-3 mb-6"></div>
+              <div id="quiz-feedback" class="hidden p-4 rounded-2xl text-sm font-semibold border mb-6"></div>
+              <div class="flex flex-wrap items-center justify-end gap-3">
+                <span id="quiz-wait-status" class="text-xs font-bold text-slate-500 dark:text-slate-400"></span>
+                <button
+                  id="quiz-next-btn"
+                  type="button"
+                  class="hidden px-6 py-3 rounded-xl font-extrabold text-sm text-white bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 shadow-md transition-all"
+                >
+                  次の問題へ <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- 結果表示 -->
+            <div id="quiz-result-area" class="hidden text-center py-6">
+              <div class="text-5xl mb-3">🎉</div>
+              <h2 class="text-2xl font-black mb-2">クイズ終了！</h2>
+              <p id="quiz-result-text" class="text-base text-slate-600 dark:text-slate-400 mb-6"></p>
+
+              <!-- オンライン対戦時：最終ランキング -->
+              <div id="quiz-final-ranking-wrapper" class="hidden max-w-md mx-auto mb-7 text-left rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 p-5">
+                <h3 class="text-sm font-black text-center mb-3 flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-crown text-amber-500"></i>最終ランキング（正答数）
+                </h3>
+                <div id="quiz-final-ranking-list" class="space-y-2"></div>
+              </div>
+
+              <button
+                id="quiz-retry-btn"
+                type="button"
+                class="px-8 py-3 rounded-xl font-extrabold text-sm text-white bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 shadow-md transition-all"
+              >
+                <i class="fa-solid fa-rotate-right mr-2"></i>もう一度挑戦する
+              </button>
+            </div>
+          </div>
+
+          <!-- オンライン対戦時：リアルタイムスコアボード -->
+          <div id="quiz-scoreboard-wrapper" class="hidden mt-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6">
+            <h3 class="text-sm font-black tracking-wide text-slate-700 dark:text-slate-200 mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-trophy text-amber-500"></i>リアルタイム・スコアボード
+            </h3>
+            <div id="quiz-scoreboard-list" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. ITしりとり画面 ==================== -->
+    <section id="page-shiritori" class="page-section hidden">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <button type="button" data-page-target="home" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-500 hover:text-cyan-600 dark:hover:text-cyan-400 mb-6 transition-colors">
+          <i class="fa-solid fa-arrow-left"></i>ホームへ戻る
+        </button>
+
+        <div class="text-center mb-8">
+          <p class="text-xs font-extrabold tracking-widest text-teal-600 dark:text-teal-400 uppercase mb-1">IT SHIRITORI</p>
+          <h1 class="text-3xl sm:text-4xl font-black tracking-tight mb-2">IT用語しりとり</h1>
+          <p class="text-sm text-slate-600 dark:text-slate-400">英語の末尾でも読みの末尾でも自由につなげてOK！「ん」がつくか90秒時間切れで終了です（英語のNはOK！）。</p>
+        </div>
+
+        <!-- ルーム入室パネル／ステータスバー（JSで描画） -->
+        <div id="shiritori-room-bar" class="mb-6"></div>
+
+        <!-- しりとり本体ラッパー（未入室時は非表示） -->
+        <div id="shiritori-main-content" class="hidden">
+          <!-- オンライン時のみ表示：しりとり開始前の「準備中」待機ロビー -->
+          <div id="shiritori-waiting-area" class="hidden rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl shadow-slate-200/50 dark:shadow-none p-6 sm:p-10 text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 mb-5">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+              準備中…
+            </div>
+
+            <h2 class="text-2xl sm:text-3xl font-black mb-2">みんなの集合を待っています</h2>
+            <p id="shiritori-waiting-message" class="text-sm text-slate-600 dark:text-slate-400 mb-6 leading-relaxed">
+              2人以上集まって、全員が「OK！」を押すとITしりとりがスタートします！
+            </p>
+
+            <!-- ルール設定パネル（オンライン待機中） -->
+            <div class="max-w-lg mx-auto mb-7 text-left rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+              <div class="text-xs font-extrabold tracking-wider text-teal-600 dark:text-teal-400 flex items-center gap-1.5">
+                <i class="fa-solid fa-sliders"></i>ルール設定（全員にリアルタイム反映）
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                <label class="block">
+                  <span class="font-bold text-slate-600 dark:text-slate-300 block mb-1">制限時間（1ターン）</span>
+                  <select id="rule-time-limit" class="shiritori-rule-input w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-bold">
+                    <option value="30">30秒（スピード）</option>
+                    <option value="60">60秒（テンポ重視）</option>
+                    <option value="90" selected>90秒（標準）</option>
+                    <option value="120">120秒（ゆったり）</option>
+                  </select>
+                </label>
+                <label class="block">
+                  <span class="font-bold text-slate-600 dark:text-slate-300 block mb-1">つながり判定</span>
+                  <select id="rule-match-mode" class="shiritori-rule-input w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-bold">
+                    <option value="flexible" selected>ゆるめ（英語末尾も読み末尾もOK）</option>
+                    <option value="strict">厳格（末尾と先頭を一致させる）</option>
+                    <option value="free">完全フリー（判定なし）</option>
+                  </select>
+                </label>
+                <label class="flex items-center gap-2.5 sm:col-span-2 pt-1 cursor-pointer">
+                  <input id="rule-no-dup" type="checkbox" checked class="shiritori-rule-input w-4 h-4 rounded accent-teal-500" />
+                  <span class="font-bold text-slate-700 dark:text-slate-200">同じ単語の重複を禁止（「ん」がついたら即ゲームオーバー）</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="max-w-md mx-auto mb-7">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400 mb-2.5 px-1">
+                <span>参加メンバー</span>
+                <span id="shiritori-waiting-count">0 人</span>
+              </div>
+              <div id="shiritori-waiting-list" class="space-y-2 text-left"></div>
+            </div>
+
+            <button
+              id="shiritori-ready-btn"
+              type="button"
+              class="w-full sm:w-auto px-10 py-3.5 rounded-xl font-extrabold text-base text-white bg-gradient-to-r from-teal-500 to-cyan-600 hover:from-teal-400 hover:to-cyan-500 shadow-lg shadow-cyan-500/25 hover:-translate-y-0.5 transition-all"
+            >
+              <i class="fa-solid fa-check mr-2"></i>OK！（準備完了）
+            </button>
+          </div>
+
+          <!-- しりとりプレイカード -->
+          <div id="shiritori-card-wrapper" class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl shadow-slate-200/50 dark:shadow-none p-6 sm:p-8">
+            <!-- ステータスバー（制限時間・ターン数・ん回数・リセット） -->
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+              <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <span id="shiritori-timer-badge" class="px-3.5 py-1.5 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 text-xs sm:text-sm font-bold">
+                  <i class="fa-regular fa-clock mr-1"></i>残り <span id="shiritori-timer-text">90</span>秒
+                </span>
+                <div class="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300">
+                  <span id="shiritori-turn-count">0</span> ターン目
+                </div>
+              </div>
+              <button
+                id="shiritori-reset-btn"
+                type="button"
+                class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-colors"
+              >
+                <i class="fa-solid fa-rotate-right mr-1.5"></i>最初からやり直す
+              </button>
+            </div>
+
+            <!-- しりとり制限時間プログレスバー -->
+            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mb-6">
+              <div id="shiritori-timer-bar" class="h-full bg-gradient-to-r from-teal-500 to-cyan-500 transition-all duration-1000 ease-linear" style="width: 100%;"></div>
+            </div>
+
+            <!-- オンライン対戦時：参加メンバーの順番バー -->
+            <div id="shiritori-turn-order" class="hidden mb-5 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800"></div>
+
+            <!-- 現在の単語カード（履歴は表示せずここに集中） -->
+            <div id="shiritori-latest-card" class="mb-6 p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-cyan-500/10 to-blue-500/10 border border-cyan-500/20"></div>
+
+            <!-- 入力フォーム -->
+            <form id="shiritori-form" class="space-y-3 mb-4">
+              <div class="flex flex-col sm:flex-row gap-3">
+                <input
+                  id="shiritori-input"
+                  type="text"
+                  placeholder="次のIT用語を入力（例：ITIL、インシデント、無線LAN）"
+                  autocomplete="off"
+                  class="flex-1 px-4 py-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-sm sm:text-base font-semibold"
+                />
+                <button
+                  id="shiritori-submit-btn"
+                  type="submit"
+                  class="px-7 py-3.5 rounded-xl font-extrabold text-sm text-white bg-gradient-to-r from-teal-500 to-cyan-600 hover:from-teal-400 hover:to-cyan-500 shadow-lg shadow-cyan-500/20 transition-all"
+                >
+                  つなげる <i class="fa-solid fa-paper-plane ml-1.5"></i>
+                </button>
+              </div>
+              <input
+                id="shiritori-memo"
+                type="text"
+                placeholder="ひとことメモ（任意：例『I始まりでOK』『読みで繋げた』）"
+                autocomplete="off"
+                class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-xs sm:text-sm"
+              />
+            </form>
+
+            <!-- 判定・お知らせメッセージ -->
+            <div id="shiritori-status" class="hidden p-4 rounded-xl text-sm font-semibold border"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3.5 IT用語フラッシュカード画面 ==================== -->
+    <section id="page-flashcard" class="page-section hidden">
+      <div class="max-w-xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+        <button type="button" data-page-target="home" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-500 hover:text-cyan-600 dark:hover:text-cyan-400 mb-5 transition-colors">
+          <i class="fa-solid fa-arrow-left"></i>ホームへ戻る
+        </button>
+
+        <div class="text-center mb-6">
+          <p class="text-xs font-extrabold tracking-widest text-emerald-600 dark:text-emerald-400 uppercase mb-1">FLASHCARD</p>
+          <h1 class="text-2xl sm:text-3xl font-black tracking-tight mb-1.5">IT用語フラッシュカード</h1>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">カードをタップして説明を確認！スキマ時間にサクッと復習できます。</p>
+        </div>
+
+        <!-- 検索バー＆枚数 -->
+        <div class="flex items-center gap-3 mb-4">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input
+              id="fc-search-input"
+              type="text"
+              placeholder="単語や説明を検索..."
+              autocomplete="off"
+              class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+          <span id="fc-progress" class="shrink-0 text-xs font-extrabold text-slate-500 dark:text-slate-400 px-2">1 / 12</span>
+        </div>
+
+        <!-- シンプルなフラッシュカード本体 -->
+        <button
+          id="fc-card"
+          type="button"
+          class="w-full min-h-[190px] sm:min-h-[210px] rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md p-6 sm:p-8 flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:border-blue-400 mb-5"
+        >
+          <span id="fc-side-badge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-blue-500/10 text-blue-600 dark:text-blue-400 mb-3">用語（タップで説明を見る）</span>
+          <div id="fc-term" class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white leading-snug">API</div>
+          <p id="fc-desc" class="hidden text-sm sm:text-base font-semibold text-slate-600 dark:text-slate-300 leading-relaxed max-w-md"></p>
+        </button>
+
+        <!-- 操作ボタン -->
+        <div class="flex items-center justify-center gap-3">
+          <button
+            id="fc-prev-btn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-400 transition-colors"
+          >
+            <i class="fa-solid fa-chevron-left mr-1.5"></i>前へ
+          </button>
+          <button
+            id="fc-shuffle-btn"
+            type="button"
+            class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+            title="シャッフル"
+          >
+            <i class="fa-solid fa-shuffle"></i>
+          </button>
+          <button
+            id="fc-next-btn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 shadow-sm transition-all"
+          >
+            次へ<i class="fa-solid fa-chevron-right ml-1.5"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 参加案内画面 ==================== -->
+    <section id="page-join" class="page-section hidden">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <button type="button" data-page-target="home" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-500 hover:text-cyan-600 dark:hover:text-cyan-400 mb-6 transition-colors">
+          <i class="fa-solid fa-arrow-left"></i>ホームへ戻る
+        </button>
+
+        <div class="text-center mb-8">
+          <p class="text-xs font-extrabold tracking-widest text-blue-600 dark:text-blue-400 uppercase mb-1">JOIN US</p>
+          <h1 class="text-3xl sm:text-4xl font-black tracking-tight mb-2">参加案内・お問い合わせ</h1>
+          <p class="text-sm text-slate-600 dark:text-slate-400">「ちょっと気になる」「Slackだけ覗いてみたい」も大歓迎です！</p>
+        </div>
+
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl shadow-slate-200/50 dark:shadow-none p-6 sm:p-8">
+          <form id="join-form" class="space-y-5">
+            <div>
+              <label for="join-name" class="block text-sm font-bold mb-1.5">お名前（ニックネーム可）</label>
+              <input id="join-name" type="text" required placeholder="例：たろう" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-sm" />
+            </div>
+            <div>
+              <label for="join-contact" class="block text-sm font-bold mb-1.5">連絡先（メールやSlack IDなど）</label>
+              <input id="join-contact" type="text" required placeholder="例：taro@example.com" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-sm" />
+            </div>
+            <div>
+              <label for="join-message" class="block text-sm font-bold mb-1.5">ひとことメッセージ</label>
+              <textarea id="join-message" rows="4" required placeholder="興味を持ったきっかけや質問など、何でも気軽に書いてください！" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-sm"></textarea>
+            </div>
+            <button type="submit" class="w-full py-3.5 rounded-xl font-extrabold text-white bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 shadow-lg shadow-cyan-500/20 transition-all">
+              <i class="fa-solid fa-paper-plane mr-2"></i>送信する（デモ）
+            </button>
+          </form>
+          <div id="join-feedback" class="hidden mt-4 p-4 rounded-xl text-sm font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- フッター -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 py-6 mt-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+      <div class="flex items-center gap-2 font-black text-slate-800 dark:text-slate-200">
+        <span class="w-6 h-6 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 inline-flex items-center justify-center text-white text-[10px]">
+          <i class="fa-solid fa-terminal"></i>
+        </span>
+        IT研究同好会
+      </div>
+      <div>© 2026 IT研究同好会</div>
+    </div>
+  </footer>
+
+  <!-- ゲーム開始前カウントダウンオーバーレイ（3・2・1・スタート！） -->
+  <div id="countdown-overlay" class="hidden fixed inset-0 z-[100] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="text-center">
+      <div id="countdown-label" class="text-sm sm:text-base font-extrabold tracking-widest text-cyan-300 uppercase mb-2">GAME START</div>
+      <div id="countdown-number" class="text-8xl sm:text-9xl font-black text-white drop-shadow-[0_0_30px_rgba(34,211,238,0.6)] transition-transform duration-300">3</div>
+    </div>
+  </div>
+
+  <!-- JavaScript（Firebaseオンライン対戦 + SPA切替 + クイズ + しりとり） -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, collection
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ---------- 共通ユーティリティ ----------
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      const colorClass = type === 'error'
+        ? 'bg-rose-600 text-white border-rose-500'
+        : 'bg-slate-900 text-white border-slate-700';
+      el.className = `px-4 py-3 rounded-2xl border shadow-lg text-xs sm:text-sm font-bold pointer-events-auto page-enter ${colorClass}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => { el.remove(); }, 4500);
+    }
+
+    function launchConfetti(count = 16) {
+      const colors = ['#06b6d4', '#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6'];
+      for (let i = 0; i < count; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDuration = `${1.2 + Math.random() * 0.9}s`;
+        piece.style.animationDelay = `${Math.random() * 0.15}s`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 2400);
+      }
+    }
+
+    // ---------- SPA ページ切り替え & 共通ヘルパー ----------
+    const pages = {
+      home: document.getElementById('page-home'),
+      quiz: document.getElementById('page-quiz'),
+      flashcard: document.getElementById('page-flashcard'),
+      shiritori: document.getElementById('page-shiritori'),
+      join: document.getElementById('page-join'),
+    };
+    let currentPage = 'home';
+    let quizTimerId = null;
+    let shiritoriTimerId = null;
+
+    function normalizeRoomCode(raw) {
+      return String(raw || '')
+        .replace(/[０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+        .replace(/\D/g, '')
+        .slice(0, 4);
+    }
+
+    function toKatakana(str) {
+      const smallToLarge = {
+        'ァ': 'ア', 'ィ': 'イ', 'ゥ': 'ウ', 'ェ': 'エ', 'ォ': 'オ',
+        'ャ': 'ヤ', 'ュ': 'ユ', 'ョ': 'ヨ', 'ッ': 'ツ', 'ヮ': 'ワ'
+      };
+      return String(str || '')
+        .trim()
+        .replace(/[\u3041-\u3096]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) + 0x60))
+        .toUpperCase()
+        .replace(/[ー・\s]+$/g, '')
+        .replace(/[ァィゥェォャュョッヮ]/g, (ch) => smallToLarge[ch] || ch);
+    }
+
+    function runCountdown(onComplete) {
+      const overlay = document.getElementById('countdown-overlay');
+      const numEl = document.getElementById('countdown-number');
+      if (!overlay || !numEl) {
+        if (onComplete) onComplete();
+        return;
+      }
+      let count = 3;
+      overlay.classList.remove('hidden');
+      numEl.textContent = count;
+      const timer = setInterval(() => {
+        count--;
+        if (count > 0) {
+          numEl.textContent = count;
+        } else if (count === 0) {
+          numEl.textContent = 'START!';
+        } else {
+          clearInterval(timer);
+          overlay.classList.add('hidden');
+          if (onComplete) onComplete();
+        }
+      }, 750);
+    }
+
+    function switchPage(target) {
+      if (!pages[target]) return;
+      currentPage = target;
+      Object.entries(pages).forEach(([key, el]) => {
+        el.classList.toggle('hidden', key !== target);
+        if (key === target) {
+          el.classList.remove('page-enter');
+          void el.offsetWidth;
+          el.classList.add('page-enter');
+        }
+      });
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const isCurrent = btn.dataset.pageTarget === target;
+        btn.classList.toggle('bg-cyan-500/15', isCurrent);
+        btn.classList.toggle('text-cyan-700', isCurrent);
+        btn.classList.toggle('dark:text-cyan-300', isCurrent);
+        btn.classList.toggle('text-slate-600', !isCurrent);
+        btn.classList.toggle('dark:text-slate-300', !isCurrent);
+        btn.classList.toggle('hover:bg-slate-100', !isCurrent);
+        btn.classList.toggle('dark:hover:bg-slate-800', !isCurrent);
+      });
+
+      if (target !== 'quiz') stopQuizTimer();
+      if (target !== 'shiritori') stopShiritoriTimer();
+      if (target === 'quiz' && (soloMode && soloGameType === 'quiz' || (roomCode && roomQuizStarted))) {
+        if (!quizAnswered && quizIndex < quizList.length) resetQuizTimer();
+      }
+      if (target === 'shiritori' && (soloMode && soloGameType === 'shiritori' || (roomCode && roomGameType === 'shiritori'))) {
+        resetShiritoriTimer();
+      }
+    }
+
+    // ---------- ダーク／ライトモード ----------
+    const htmlEl = document.documentElement;
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeIcon = document.getElementById('theme-icon');
+
+    function updateThemeIcon() {
+      if (htmlEl.classList.contains('dark')) {
+        themeIcon.className = 'fa-solid fa-sun text-amber-300';
+      } else {
+        themeIcon.className = 'fa-solid fa-moon text-slate-700';
+      }
+    }
+    themeToggle.addEventListener('click', () => {
+      htmlEl.classList.toggle('dark');
+      updateThemeIcon();
+    });
+    updateThemeIcon();
+
+    document.querySelectorAll('[data-page-target]').forEach((btn) => {
+      btn.addEventListener('click', () => switchPage(btn.dataset.pageTarget));
+    });
+
+    // ---------- Firebase & オンライン対戦状態管理 ----------
+    let db = null;
+    let auth = null;
+    let firebaseReady = false;
+    let playerId = `p_${Math.random().toString(36).slice(2, 10)}`;
+    let playerName = '';
+    let roomCode = null;
+    let roomGameType = null;
+    let soloMode = false;
+    let soloGameType = null;
+    let roomErrorMessage = '';
+    let unsubRoom = null;
+    let unsubScores = null;
+    let lastNoticeText = '';
+
+    // Netlifyなどで直接接続したい場合はここにFirebaseのConfigを貼るか、
+    // 環境変数 / window.__firebase_config から自動で読み込みます。
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCD0zD6KxyDb7M6AbYjMa7cZOWhIgbuXOM",
+      authDomain: "it-research.firebaseapp.com",
+      projectId: "it-research",
+      storageBucket: "it-research.firebasestorage.app",
+      messagingSenderId: "1008647684780",
+      appId: "1:1008647684780:web:10e9aea59a009ec94a9509",
+      measurementId: "G-6B3DWXZ2M3"
+    };
+
+    async function initFirebase() {
+      try {
+        let config = DEFAULT_FIREBASE_CONFIG;
+        if (!config && typeof window !== 'undefined' && window.__firebase_config) {
+          config = typeof window.__firebase_config === 'string'
+            ? JSON.parse(window.__firebase_config)
+            : window.__firebase_config;
+        }
+        if (!config && typeof __firebase_config !== 'undefined' && __firebase_config) {
+          config = typeof __firebase_config === 'string'
+            ? JSON.parse(__firebase_config)
+            : __firebase_config;
+        }
+        if (!config && typeof localStorage !== 'undefined') {
+          const saved = localStorage.getItem('firebase_config');
+          if (saved) config = JSON.parse(saved);
+        }
+
+        if (!config) {
+          firebaseReady = false;
+          renderRoomBars();
+          showMainAreas();
+          switchPage('home');
+          return;
+        }
+        const app = initializeApp(config);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        if (typeof window !== 'undefined' && window.__initial_auth_token) {
+          await signInWithCustomToken(auth, window.__initial_auth_token);
+        } else if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        firebaseReady = true;
+      } catch (e) {
+        console.warn('Firebase init skipped:', e);
+        firebaseReady = false;
+      }
+      renderRoomBars();
+      showMainAreas();
+      switchPage('home');
+    }
+
+    function showMainAreas() {
+      const quizMain = document.getElementById('quiz-main-content');
+      const shiritoriMain = document.getElementById('shiritori-main-content');
+      const showQuiz = (soloMode && soloGameType === 'quiz') || (Boolean(roomCode) && roomGameType === 'quiz');
+      const showShiritori = (soloMode && soloGameType === 'shiritori') || (Boolean(roomCode) && roomGameType === 'shiritori');
+      if (quizMain) quizMain.classList.toggle('hidden', !showQuiz);
+      if (shiritoriMain) shiritoriMain.classList.toggle('hidden', !showShiritori);
+    }
+
+    function renderRoomBarInto(containerId, gameType) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const isThisOnline = Boolean(roomCode) && roomGameType === gameType;
+      const isThisSolo = soloMode && soloGameType === gameType;
+
+      if (isThisOnline) {
+        container.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-cyan-500/30 shadow-sm">
+            <div class="flex flex-wrap items-center gap-3 text-sm font-bold">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span>ルームコード：<strong class="text-lg font-black tracking-widest text-cyan-600 dark:text-cyan-400">${escapeHtml(roomCode)}</strong></span>
+              <span class="text-xs text-slate-500 dark:text-slate-400">（${escapeHtml(playerName || '名無しさん')}）</span>
+            </div>
+            <button type="button" class="leave-room-btn px-4 py-1.5 rounded-xl text-xs font-extrabold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 hover:bg-rose-500/20 transition-colors">
+              退出する
+            </button>
+          </div>
+        `;
+        container.querySelector('.leave-room-btn')?.addEventListener('click', handleLeaveRoom);
+        return;
+      }
+
+      if (isThisSolo) {
+        container.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center gap-2 text-sm font-bold text-slate-700 dark:text-slate-200">
+              <i class="fa-solid fa-user text-cyan-500"></i>ソロモードで練習中
+            </div>
+            <button type="button" class="exit-solo-btn px-4 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+              モード選択に戻る
+            </button>
+          </div>
+        `;
+        container.querySelector('.exit-solo-btn')?.addEventListener('click', () => {
+          soloMode = false;
+          soloGameType = null;
+          stopQuizTimer();
+          stopShiritoriTimer();
+          renderRoomBars();
+          showMainAreas();
+        });
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl shadow-slate-200/50 dark:shadow-none p-6 sm:p-8 space-y-6">
+          <div>
+            <label class="block text-xs font-extrabold tracking-wider text-cyan-600 dark:text-cyan-400 mb-2">STEP 1. ニックネームを入力</label>
+            <input
+              type="text"
+              class="room-name-input w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-sm font-semibold"
+              placeholder="例：たろう"
+              value="${escapeHtml(playerName)}"
+            />
+          </div>
+
+          <div>
+            <div class="text-xs font-extrabold tracking-wider text-slate-500 dark:text-slate-400 mb-3">STEP 2. 参加方法を選ぶ</div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-3">
+                <div>
+                  <div class="font-black text-base mb-1 flex items-center gap-2">
+                    <i class="fa-solid fa-right-to-bracket text-cyan-500"></i>コードで参加する
+                  </div>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">すでに定例会の4桁コードを持っている方はこちら</p>
+                </div>
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="4"
+                  class="join-code-input w-full px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-center text-lg font-black tracking-widest focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                  placeholder="４桁コード（例：１２３４）"
+                />
+                <button type="button" class="join-room-btn w-full py-3 rounded-xl font-extrabold text-sm text-white bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 dark:hover:bg-slate-600 transition-colors">
+                  このコードで参加する
+                </button>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-cyan-500/5 dark:bg-cyan-500/10 border border-cyan-500/20 flex flex-col justify-between gap-3">
+                <div>
+                  <div class="font-black text-base mb-1 flex items-center gap-2 text-cyan-700 dark:text-cyan-300">
+                    <i class="fa-solid fa-circle-plus"></i>新しくルームを作る
+                  </div>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">主催者の方はこちら。ランダムな4桁の定例会コードを自動発行して入室します。</p>
+                </div>
+                <button type="button" class="create-room-btn w-full py-3 rounded-xl font-extrabold text-sm text-white bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 shadow-lg shadow-cyan-500/20 transition-all">
+                  <i class="fa-solid fa-plus mr-1.5"></i>ルームを作成する
+                </button>
+              </div>
+            </div>
+          </div>
+
+          ${roomErrorMessage ? `<div class="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs sm:text-sm font-bold">${escapeHtml(roomErrorMessage)}</div>` : ''}
+
+          <div class="pt-4 border-t border-slate-200 dark:border-slate-800 text-center">
+            <button type="button" class="solo-mode-btn inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-500 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
+              <i class="fa-solid fa-user"></i>コードなしでひとりで練習する（ソロモード）
+            </button>
+          </div>
+        </div>
+      `;
+
+      const nameInput = container.querySelector('.room-name-input');
+      nameInput?.addEventListener('input', (e) => { playerName = e.target.value; });
+
+      const joinBtn = container.querySelector('.join-room-btn');
+      const codeInput = container.querySelector('.join-code-input');
+      joinBtn?.addEventListener('click', () => {
+        if (nameInput) playerName = nameInput.value.trim();
+        joinRoom(codeInput?.value || '', joinBtn);
+      });
+
+      container.querySelector('.create-room-btn')?.addEventListener('click', () => {
+        if (nameInput) playerName = nameInput.value.trim();
+        createRoom();
+      });
+
+      container.querySelector('.solo-mode-btn')?.addEventListener('click', () => {
+        if (nameInput) playerName = nameInput.value.trim();
+        roomErrorMessage = '';
+        soloMode = true;
+        soloGameType = gameType;
+        // オンライン対戦時のUIが残らないようにリセット
+        document.getElementById('quiz-scoreboard-wrapper')?.classList.add('hidden');
+        document.getElementById('quiz-final-ranking-wrapper')?.classList.add('hidden');
+        document.getElementById('quiz-answered-badge')?.classList.add('hidden');
+        document.getElementById('shiritori-turn-order')?.classList.add('hidden');
+        renderRoomBars();
+        showMainAreas();
+        if (gameType === 'quiz') {
+          document.getElementById('quiz-waiting-area').classList.add('hidden');
+          document.getElementById('quiz-card-wrapper').classList.remove('hidden');
+          startQuizRound();
+        } else {
+          document.getElementById('shiritori-waiting-area').classList.add('hidden');
+          document.getElementById('shiritori-card-wrapper').classList.remove('hidden');
+          startShiritoriSolo();
+        }
+      });
+    }
+
+    function renderRoomBars() {
+      renderRoomBarInto('quiz-room-bar', 'quiz');
+      renderRoomBarInto('shiritori-room-bar', 'shiritori');
+    }
+
+    async function createRoom() {
+      roomErrorMessage = '';
+      if (!firebaseReady) {
+        roomErrorMessage = 'Firebaseが未設定のためオンライン接続できません。index.html 内の DEFAULT_FIREBASE_CONFIG に Firebase の設定値（apiKey や projectId など）を記入するか、「ソロモード」でお試しください。';
+        renderRoomBars();
+        return;
+      }
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      const targetGameType = currentPage === 'shiritori' ? 'shiritori' : 'quiz';
+      try {
+        await setDoc(doc(db, 'rooms', code), {
+          gameType: targetGameType,
+          status: 'waiting',
+          quizLevel: quizLevel || 'mix',
+          currentIndex: 0,
+          shiritoriWords: [{ word: 'API', memo: 'スタート用語', by: 'SYSTEM' }],
+          shiritoriStatus: 'waiting',
+          shiritoriGameOver: false,
+          shiritoriGameOverReason: '',
+          nUsed: 0,
+          rules: shiritoriRules,
+          lastNotice: '',
+          createdAt: Date.now()
+        });
+        await enterRoom(code, targetGameType);
+      } catch (err) {
+        roomErrorMessage = `ルーム作成に失敗しました。（詳細: ${err.code || err.message}）`;
+        renderRoomBars();
+      }
+    }
+
+    async function joinRoom(rawCode, btnEl) {
+      roomErrorMessage = '';
+      const code = normalizeRoomCode(rawCode);
+      if (code.length !== 4) {
+        roomErrorMessage = '4桁の数字コードを入力してね！';
+        renderRoomBars();
+        return;
+      }
+      if (!firebaseReady) {
+        roomErrorMessage = 'オンライン接続を準備できませんでした。';
+        renderRoomBars();
+        return;
+      }
+      const targetGameType = currentPage === 'shiritori' ? 'shiritori' : 'quiz';
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = '参加中…'; }
+      try {
+        const snap = await getDoc(doc(db, 'rooms', code));
+        if (!snap.exists()) {
+          roomErrorMessage = 'そのコードのルームが見つかりませんでした。';
+          renderRoomBars();
+        } else {
+          const data = snap.data();
+          if (data.status === 'aborted') {
+            roomErrorMessage = 'このルームはすでに終了しています。';
+            renderRoomBars();
+          } else if (data.gameType && data.gameType !== targetGameType) {
+            const label = data.gameType === 'quiz' ? 'ITクイズ' : 'ITしりとり';
+            roomErrorMessage = `このコードは「${label}」専用のルームです。`;
+            renderRoomBars();
+          } else {
+            // 定員チェック（最大4人まで）
+            const membersSnap = await getDocs(collection(db, 'rooms', code, 'scores'));
+            if (membersSnap.size >= 4) {
+              roomErrorMessage = 'このルームは満員です（最大4人まで）。';
+              renderRoomBars();
+            } else {
+              await enterRoom(code, data.gameType || targetGameType);
+            }
+          }
+        }
+      } catch (err) {
+        roomErrorMessage = `参加に失敗しました。（詳細: ${err.code || err.message}）`;
+        renderRoomBars();
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'このコードで参加する'; }
+      }
+    }
+
+    async function enterRoom(code, gameType = 'quiz') {
+      if (unsubRoom) unsubRoom();
+      if (unsubScores) unsubScores();
+      soloMode = false;
+      roomCode = code;
+      roomGameType = gameType;
+      roomQuizStarted = false;
+
+      // 先に待機画面を表示・プレイ画面を非表示にしてから全体を出す（チラつき防止）
+      document.getElementById('quiz-waiting-area').classList.remove('hidden');
+      document.getElementById('quiz-card-wrapper').classList.add('hidden');
+      document.getElementById('shiritori-waiting-area').classList.remove('hidden');
+      document.getElementById('shiritori-card-wrapper').classList.add('hidden');
+
+      renderRoomBars();
+      showMainAreas();
+
+      await setDoc(doc(db, 'rooms', code, 'scores', playerId), {
+        name: playerName || '名無しさん',
+        score: 0,
+        ready: false,
+        nextOk: false
+      });
+
+      unsubRoom = onSnapshot(doc(db, 'rooms', code), (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+
+        if (data.lastNotice && data.lastNotice !== lastNoticeText) {
+          lastNoticeText = data.lastNotice;
+          showToast(data.lastNotice, data.status === 'aborted' ? 'error' : 'info');
+        }
+        if (data.status === 'aborted') {
+          forceEndRoom();
+          return;
+        }
+        // ルーム内のクイズ出題レベルを同期
+        if (data.quizLevel && data.quizLevel !== quizLevel) {
+          quizLevel = data.quizLevel;
+          syncQuizLevelButtons();
+        }
+        // 誰かが「もう一度挑戦する」を押してルームが waiting に戻ったとき、他のメンバーも待機画面へ戻す
+        if (data.status === 'waiting' && roomQuizStarted) {
+          roomQuizStarted = false;
+          stopQuizTimer();
+          document.getElementById('quiz-result-area').classList.add('hidden');
+          document.getElementById('quiz-card-wrapper').classList.add('hidden');
+          document.getElementById('quiz-waiting-area').classList.remove('hidden');
+          updateDoc(doc(db, 'rooms', code, 'scores', playerId), {
+            score: 0,
+            answered: false,
+            nextOk: false,
+            ready: false
+          });
+        }
+        if (data.rules) {
+          shiritoriRules = data.rules;
+          syncRuleInputs();
+        }
+        if (typeof data.nUsed === 'number') {
+          shiritoriNUsed = data.nUsed;
+          renderShiritoriCard();
+        }
+        // しりとりのゲームオーバー／リトライ状態を全員で同期
+        if (data.shiritoriGameOver) {
+          triggerShiritoriGameOver(data.shiritoriGameOverReason || 'ゲーム終了！', false);
+        } else if (shiritoriIsGameOver && data.shiritoriStatus === 'playing') {
+          shiritoriIsGameOver = false;
+          document.getElementById('shiritori-gameover-overlay')?.classList.add('hidden');
+          document.getElementById('shiritori-status')?.classList.add('hidden');
+          resetShiritoriTimer();
+        }
+        // しりとりの単語リストをリアルタイムで同期
+        if (Array.isArray(data.shiritoriWords) && data.shiritoriWords.length !== shiritoriWords.length) {
+          shiritoriWords = data.shiritoriWords;
+          renderShiritoriCard();
+          if (data.shiritoriStatus === 'playing') {
+            resetShiritoriTimer();
+          }
+        }
+        if (data.status === 'playing' && !roomQuizStarted) {
+          roomQuizStarted = true;
+          document.getElementById('quiz-waiting-area').classList.add('hidden');
+          document.getElementById('quiz-card-wrapper').classList.remove('hidden');
+          if (Array.isArray(data.quizOrder) && data.quizOrder.length > 0) {
+            quizList = data.quizOrder.map((idx) => quizData[idx]).filter(Boolean);
+          }
+          runCountdown(() => startQuizRound(true));
+        }
+        // すでにプレイ中でも quizOrder が後から届いた／更新された場合は同期する
+        if (data.status === 'playing' && Array.isArray(data.quizOrder) && data.quizOrder.length > 0 && quizList.length === 0) {
+          quizList = data.quizOrder.map((idx) => quizData[idx]).filter(Boolean);
+          renderQuizQuestion();
+        }
+        if (data.shiritoriStatus === 'playing' && !document.getElementById('shiritori-waiting-area').classList.contains('hidden')) {
+          document.getElementById('shiritori-waiting-area').classList.add('hidden');
+          document.getElementById('shiritori-card-wrapper').classList.remove('hidden');
+          runCountdown(() => { resetShiritoriTimer(); renderShiritoriCard(); });
+        }
+        if (roomQuizStarted && typeof data.currentIndex === 'number' && data.currentIndex !== quizIndex) {
+          quizIndex = data.currentIndex;
+          renderQuizQuestion();
+        }
+      });
+
+      unsubScores = onSnapshot(collection(db, 'rooms', code, 'scores'), (snap) => {
+        const members = [];
+        snap.forEach((d) => members.push({ id: d.id, ...d.data() }));
+        currentRoomMembers = members;
+        if (roomGameType === 'shiritori') {
+          renderShiritoriCard();
+        }
+        renderWaitingLists(members);
+        renderScoreboard(members);
+
+        const allReady = members.length >= 2 && members.every((m) => m.ready);
+        if (allReady && !roomQuizStarted) {
+          // メンバーIDが最小の1人（代表者）だけが quizOrder を1回だけ生成して全員のズレを防ぐ
+          const leaderId = [...members].map((m) => m.id).sort()[0];
+          if (playerId === leaderId) {
+            const candidateIndices = quizData
+              .map((q, i) => ({ q, i }))
+              .filter(({ q }) => quizLevel === 'mix' || q.level === quizLevel)
+              .map(({ i }) => i);
+            const indices = candidateIndices.sort(() => Math.random() - 0.5).slice(0, 10);
+            updateDoc(doc(db, 'rooms', code), {
+              status: 'playing',
+              shiritoriStatus: 'playing',
+              currentIndex: 0,
+              quizLevel,
+              quizOrder: indices
+            });
+          }
+        }
+        // 全員が回答したら一斉に正解を表示
+        if (roomQuizStarted && members.length >= 1) {
+          const answeredCount = members.filter((m) => m.answered).length;
+          const ansBadge = document.getElementById('quiz-answered-badge');
+          const ansText = document.getElementById('quiz-answered-text');
+          if (ansBadge && ansText) {
+            ansBadge.classList.remove('hidden');
+            ansText.textContent = `${answeredCount}人が回答済み（${answeredCount}/${members.length}）`;
+          }
+          if (quizAnswered && !quizRevealed) {
+            if (answeredCount === members.length) {
+              revealQuizAnswer();
+            } else {
+              document.getElementById('quiz-wait-status').textContent = `みんなの回答待ち…（${answeredCount}人が回答済み）`;
+            }
+          }
+        }
+        if (quizRevealed && members.length >= 1) {
+          const okCount = members.filter((m) => m.nextOk).length;
+          document.getElementById('quiz-wait-status').textContent = `みんなのOK待ち… (${okCount}/${members.length})`;
+          if (members.length >= 2 && okCount === members.length) {
+            members.forEach((m) => updateDoc(doc(db, 'rooms', code, 'scores', m.id), { nextOk: false, answered: false }));
+            if (quizIndex + 1 < quizList.length) updateDoc(doc(db, 'rooms', code), { currentIndex: quizIndex + 1 });
+            else showQuizResult(members);
+          }
+        }
+      });
+    }
+
+    function forceEndRoom() {
+      if (unsubRoom) unsubRoom();
+      if (unsubScores) unsubScores();
+      unsubRoom = null;
+      unsubScores = null;
+      roomCode = null;
+      roomGameType = null;
+      soloMode = false;
+      soloGameType = null;
+      roomQuizStarted = false;
+      stopQuizTimer();
+      stopShiritoriTimer();
+      renderRoomBars();
+      showMainAreas();
+    }
+
+    async function handleLeaveRoom() {
+      if (roomCode) {
+        try {
+          const displayName = playerName || 'メンバー';
+          await updateDoc(doc(db, 'rooms', roomCode), {
+            status: 'aborted',
+            shiritoriStatus: 'aborted',
+            lastNotice: `${displayName}さんが退出したため、ゲームを終了しました。`
+          });
+          await deleteDoc(doc(db, 'rooms', roomCode, 'scores', playerId));
+        } catch (e) { console.warn(e); }
+      }
+      forceEndRoom();
+    }
+
+    function renderWaitingLists(members) {
+      const retryBtn = document.getElementById('quiz-retry-btn');
+      if (retryBtn) {
+        retryBtn.disabled = false;
+        retryBtn.innerHTML = '<i class="fa-solid fa-rotate-right mr-2"></i>もう一度挑戦する';
+      }
+      const html = members.map((m) => `
+        <div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+          <span class="font-bold text-sm">${escapeHtml(m.name)}</span>
+          <span class="text-xs font-extrabold ${m.ready ? 'text-emerald-500' : 'text-amber-500'}">${m.ready ? 'OK！' : '準備中'}</span>
+        </div>`).join('');
+      document.getElementById('quiz-waiting-count').textContent = `${members.length} / 4 人`;
+      document.getElementById('quiz-waiting-list').innerHTML = html;
+      document.getElementById('shiritori-waiting-count').textContent = `${members.length} / 4 人`;
+      document.getElementById('shiritori-waiting-list').innerHTML = html;
+    }
+
+    function renderScoreboard(members) {
+      const wrapper = document.getElementById('quiz-scoreboard-wrapper');
+      const list = document.getElementById('quiz-scoreboard-list');
+      if (!roomCode) { wrapper.classList.add('hidden'); return; }
+      wrapper.classList.remove('hidden');
+      const sorted = [...members].sort((a, b) => (b.score || 0) - (a.score || 0));
+      list.innerHTML = sorted.map((m, idx) => `
+        <div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+          <span class="font-bold text-sm">${idx + 1}位 ${escapeHtml(m.name)}</span>
+          <span class="font-black text-cyan-600 dark:text-cyan-400">${m.score || 0} 点</span>
+        </div>`).join('');
+    }
+
+    document.getElementById('quiz-ready-btn').addEventListener('click', () => {
+      if (roomCode) updateDoc(doc(db, 'rooms', roomCode, 'scores', playerId), { ready: true });
+    });
+    document.getElementById('shiritori-ready-btn').addEventListener('click', () => {
+      if (roomCode) updateDoc(doc(db, 'rooms', roomCode, 'scores', playerId), { ready: true });
+    });
+
+    // ---------- ITクイズ ----------
+    // Googleスプレッドシートを「ウェブに公開（CSV形式）」して取得したURLをここに貼り付けると、
+    // コードを編集せずに自動で最新のクイズを読み込みます（空欄のときは下の内蔵クイズを使用します）。
+    const DEFAULT_QUIZ_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTCdMlxGNrx8zhMIbBR06eEy3YIbLA_QTUnjUl9WkdJtJwAdBjsBfB5a-9cuer-3UtQaW9BhxsekIEi/pub?output=csv";
+
+    let quizData = [
+      { level: 'beginner', q: '世界初のプログラマーとして知られる人物は？', choices: ['エイダ・ラブレス', 'アラン・チューリング', 'グレース・ホッパー', 'リーナス・トーバルズ'], ans: 'エイダ・ラブレス' },
+      { level: 'beginner', q: 'コンピュータの「バグ（Bug）」の語源として有名な出来事で発見された生き物は？', choices: ['蛾（ガ）', 'クモ', 'アリ', 'ネズミ'], ans: '蛾（ガ）' },
+      { level: 'beginner', q: 'HTTPステータスコード「418」の意味はどれ？', choices: ['私はティーポットです', '見つかりません', 'サーバーエラー', '認証が必要'], ans: '私はティーポットです' },
+      { level: 'beginner', q: 'Linuxの公式マスコットであるペンギンの名前は？', choices: ['Tux（タックス）', 'Gnu（グヌー）', 'Pingu', 'Duke'], ans: 'Tux（タックス）' },
+      { level: 'beginner', q: 'QRコードを開発した日本の企業はどこ？', choices: ['デンソーウェーブ', 'ソニー', '任天堂', '富士通'], ans: 'デンソーウェーブ' },
+      { level: 'ipass', q: 'ITを活用して業務やビジネスモデルを変革することを何という？', choices: ['DX', 'RPA', 'BPO', 'SLA'], ans: 'DX' },
+      { level: 'ipass', q: '情報セキュリティの3要素（CIA）に含まれないものは？', choices: ['効率性', '機密性', '完全性', '可用性'], ans: '効率性' },
+      { level: 'ipass', q: '偽サイトへ誘導してIDやパスワードを盗み取る攻撃は？', choices: ['フィッシング', 'DDoS攻撃', 'ランサムウェア', 'SQLインジェクション'], ans: 'フィッシング' },
+      { level: 'fe', q: '2進数の「1011」を10進数に変換した値は？', choices: ['11', '9', '13', '15'], ans: '11' },
+      { level: 'fe', q: 'LIFO（後入れ先出し）のデータ構造はどれ？', choices: ['スタック', 'キュー', '木構造', 'ハッシュテーブル'], ans: 'スタック' },
+      { level: 'fe', q: 'IPv4アドレスは何ビットで構成されている？', choices: ['32ビット', '16ビット', '64ビット', '128ビット'], ans: '32ビット' },
+    ];
+
+    // CSVの1行を正しく配列に分解するヘルパー（問題文の中のカンマやダブルクォーテーションにも対応）
+    function parseCsvLine(line) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          result.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    // Googleスプレッドシート（公開CSV）からクイズを読み込む
+    async function loadQuizFromSheet() {
+      const url = DEFAULT_QUIZ_SHEET_CSV_URL.trim();
+      if (!url) return;
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
+        if (lines.length < 2) return;
+
+        // 1行目はヘッダー（level, q, choice1, choice2, choice3, choice4, ans）
+        const loaded = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCsvLine(lines[i]);
+          if (cols.length < 7) continue;
+          const [level, q, c1, c2, c3, c4, ans] = cols;
+          const choices = [c1, c2, c3, c4].filter(Boolean);
+          if (!q || choices.length < 2 || !ans) continue;
+          loaded.push({ level: level || 'beginner', q, choices, ans });
+        }
+
+        if (loaded.length > 0) {
+          quizData = loaded;
+        } else {
+          showToast('スプレッドシートのデータ形式が正しくないため、内蔵クイズを使用します。（1行目は level,q,choice1,choice2,choice3,choice4,ans）', 'error');
+        }
+      } catch (err) {
+        console.warn('スプレッドシートの読み込みに失敗したため、内蔵クイズを使用します:', err);
+        showToast('スプレッドシートを読み込めませんでした。「ウェブに公開（CSV）」のURLか確認してください。', 'error');
+      }
+    }
+
+    let quizLevel = 'mix';
+    let quizList = [];
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+    let roomQuizStarted = false;
+    let quizTimeLeft = 90;
+    let currentRoomMembers = [];
+    let mySelectedChoice = null;
+    let quizRevealed = false;
+
+    function syncQuizLevelButtons() {
+      document.querySelectorAll('.quiz-level-btn').forEach((b) => {
+        const active = b.dataset.level === quizLevel;
+        b.classList.toggle('bg-cyan-500', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('bg-slate-100', !active);
+        b.classList.toggle('dark:bg-slate-800', !active);
+      });
+    }
+
+    function stopQuizTimer() {
+      if (quizTimerId) {
+        clearInterval(quizTimerId);
+        quizTimerId = null;
+      }
+    }
+
+    function resetQuizTimer() {
+      stopQuizTimer();
+      quizTimeLeft = 90;
+      const textEl = document.getElementById('quiz-timer-text');
+      const barEl = document.getElementById('quiz-timer-bar');
+      if (textEl) textEl.textContent = quizTimeLeft;
+      if (barEl) barEl.style.width = '100%';
+      quizTimerId = setInterval(() => {
+        quizTimeLeft--;
+        if (textEl) textEl.textContent = Math.max(0, quizTimeLeft);
+        if (barEl) barEl.style.width = `${(Math.max(0, quizTimeLeft) / 90) * 100}%`;
+        if (quizTimeLeft <= 0) {
+          stopQuizTimer();
+          if (!quizAnswered && quizList[quizIndex]) {
+            handleQuizAnswer('（時間切れ）', quizList[quizIndex]);
+          }
+        }
+      }, 1000);
+    }
+
+    function startQuizRound(fromOnline = false) {
+      const inGameLevelBar = document.getElementById('quiz-in-game-level-bar');
+      if (inGameLevelBar) {
+        inGameLevelBar.classList.toggle('hidden', Boolean(roomCode) || fromOnline);
+      }
+      if (!roomCode && !fromOnline) {
+        document.getElementById('quiz-scoreboard-wrapper')?.classList.add('hidden');
+        document.getElementById('quiz-final-ranking-wrapper')?.classList.add('hidden');
+        document.getElementById('quiz-answered-badge')?.classList.add('hidden');
+      }
+      const retryBtn = document.getElementById('quiz-retry-btn');
+      if (retryBtn) {
+        retryBtn.disabled = false;
+        retryBtn.innerHTML = '<i class="fa-solid fa-rotate-right mr-2"></i>もう一度挑戦する';
+      }
+      quizIndex = 0;
+      quizScore = 0;
+      if (!fromOnline) {
+        const pool = quizLevel === 'mix' ? [...quizData] : quizData.filter((q) => q.level === quizLevel);
+        quizList = pool.sort(() => Math.random() - 0.5).slice(0, 10);
+      }
+      document.getElementById('quiz-result-area').classList.add('hidden');
+      document.getElementById('quiz-question-area').classList.remove('hidden');
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const q = quizList[quizIndex];
+      if (!q) return showQuizResult();
+      quizAnswered = false;
+      quizRevealed = false;
+      mySelectedChoice = null;
+      document.getElementById('quiz-progress').textContent = `${quizIndex + 1} / ${quizList.length}`;
+      document.getElementById('quiz-score').textContent = quizScore;
+      document.getElementById('quiz-question-text').textContent = q.q;
+      document.getElementById('quiz-feedback').classList.add('hidden');
+      document.getElementById('quiz-next-btn').classList.add('hidden');
+      document.getElementById('quiz-wait-status').textContent = '';
+
+      const choicesEl = document.getElementById('quiz-choices');
+      choicesEl.innerHTML = '';
+      [...q.choices].sort(() => Math.random() - 0.5).forEach((choice) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full text-left px-5 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 hover:border-cyan-500 font-bold text-sm transition-all';
+        btn.textContent = choice;
+        btn.addEventListener('click', () => handleQuizAnswer(choice, q));
+        choicesEl.appendChild(btn);
+      });
+      resetQuizTimer();
+    }
+
+    async function handleQuizAnswer(choice, q) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      mySelectedChoice = choice;
+      stopQuizTimer();
+
+      if (roomCode) {
+        // オンライン時は全員が回答するまで正解を隠す
+        const fb = document.getElementById('quiz-feedback');
+        fb.classList.remove('hidden', 'bg-emerald-500/10', 'text-emerald-700', 'border-emerald-500/20', 'bg-rose-500/10', 'text-rose-700', 'border-rose-500/20');
+        fb.classList.add('bg-amber-500/10', 'text-amber-700', 'border-amber-500/20');
+        fb.textContent = `「${choice}」を選びました！みんなの回答が揃うまでお待ちください…`;
+        await updateDoc(doc(db, 'rooms', roomCode, 'scores', playerId), { answered: true });
+      } else {
+        revealQuizAnswer();
+      }
+    }
+
+    async function revealQuizAnswer() {
+      if (quizRevealed) return;
+      quizRevealed = true;
+      const q = quizList[quizIndex];
+      const ok = mySelectedChoice === q.ans;
+      if (ok) quizScore++;
+      document.getElementById('quiz-score').textContent = quizScore;
+
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.remove('hidden', 'bg-amber-500/10', 'text-amber-700', 'border-amber-500/20', 'bg-emerald-500/10', 'text-emerald-700', 'border-emerald-500/20', 'bg-rose-500/10', 'text-rose-700', 'border-rose-500/20');
+      if (ok) {
+        fb.classList.add('bg-emerald-500/10', 'text-emerald-700', 'border-emerald-500/20');
+        fb.textContent = '⭕ 正解！ナイス！';
+        launchConfetti(22);
+      } else {
+        fb.classList.add('bg-rose-500/10', 'text-rose-700', 'border-rose-500/20');
+        fb.textContent = `❌ 不正解… 正解は「${q.ans}」`;
+      }
+      const nextBtn = document.getElementById('quiz-next-btn');
+      nextBtn.classList.remove('hidden');
+      nextBtn.disabled = false;
+      nextBtn.innerHTML = roomCode
+        ? '次の問題へ進む（OK！） <i class="fa-solid fa-arrow-right ml-1.5"></i>'
+        : '次の問題へ <i class="fa-solid fa-arrow-right ml-1.5"></i>';
+      if (roomCode) await updateDoc(doc(db, 'rooms', roomCode, 'scores', playerId), { score: quizScore });
+    }
+
+    function showQuizResult(members = null) {
+      stopQuizTimer();
+      document.getElementById('quiz-question-area').classList.add('hidden');
+      document.getElementById('quiz-result-area').classList.remove('hidden');
+      document.getElementById('quiz-result-text').textContent = `${quizList.length}問中 ${quizScore}問正解でした！`;
+      const rw = document.getElementById('quiz-final-ranking-wrapper');
+      if (members && members.length) {
+        rw.classList.remove('hidden');
+        document.getElementById('quiz-final-ranking-list').innerHTML = [...members]
+          .sort((a, b) => (b.score || 0) - (a.score || 0))
+          .map((m, i) => `<div class="flex justify-between font-bold text-sm"><span>${i + 1}位 ${escapeHtml(m.name)}</span><span>${m.score || 0}点</span></div>`)
+          .join('');
+      } else {
+        rw.classList.add('hidden');
+      }
+    }
+
+    document.querySelectorAll('.quiz-level-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        quizLevel = btn.dataset.level;
+        syncQuizLevelButtons();
+        if (roomCode && roomGameType === 'quiz') {
+          updateDoc(doc(db, 'rooms', roomCode), { quizLevel });
+        } else if (soloMode && soloGameType === 'quiz') {
+          startQuizRound();
+        }
+      });
+    });
+
+    document.getElementById('quiz-next-btn').addEventListener('click', async () => {
+      const nextBtn = document.getElementById('quiz-next-btn');
+      if (roomCode) {
+        nextBtn.disabled = true;
+        nextBtn.textContent = 'OK送信済み（他の人を待っています…）';
+        await updateDoc(doc(db, 'rooms', roomCode, 'scores', playerId), { nextOk: true });
+      } else {
+        quizIndex++;
+        if (quizIndex < quizList.length) renderQuizQuestion();
+        else showQuizResult();
+      }
+    });
+
+    document.getElementById('quiz-retry-btn').addEventListener('click', async () => {
+      if (roomCode) {
+        const retryBtn = document.getElementById('quiz-retry-btn');
+        if (retryBtn) {
+          retryBtn.disabled = true;
+          retryBtn.textContent = '他の人のOK待ち…';
+        }
+        await updateDoc(doc(db, 'rooms', roomCode, 'scores', playerId), {
+          score: 0,
+          answered: false,
+          nextOk: false,
+          ready: true
+        });
+        roomQuizStarted = false;
+        await updateDoc(doc(db, 'rooms', roomCode), {
+          status: 'waiting',
+          currentIndex: 0
+        });
+        document.getElementById('quiz-result-area').classList.add('hidden');
+        document.getElementById('quiz-card-wrapper').classList.add('hidden');
+        document.getElementById('quiz-waiting-area').classList.remove('hidden');
+      } else {
+        startQuizRound();
+      }
+    });
+
+    // ---------- IT用語しりとり ----------
+    const alphabetReadingMap = {
+      A: ['A', 'エ', 'イ'], B: ['B', 'ビ'], C: ['C', 'シ'], D: ['D', 'デ'], E: ['E', 'イ'],
+      F: ['F', 'フ'], G: ['G', 'ジ'], H: ['H', 'チ'], I: ['I', 'イ'], J: ['J', 'エ'],
+      K: ['K', 'ケ'], L: ['L', 'ル'], M: ['M', 'ム'], N: ['N', 'ヌ'], O: ['O', 'オ'],
+      P: ['P', 'ピ'], Q: ['Q', 'ユ'], R: ['R', 'ル'], S: ['S', 'ス'], T: ['T', 'テ'],
+      U: ['U', 'ユ'], V: ['V', 'ブ'], W: ['W', 'ユ'], X: ['X', 'ス'], Y: ['Y', 'イ'],
+      Z: ['Z', 'ト']
+    };
+
+    let shiritoriRules = { timeLimit: 90, nLimit: 0, matchMode: 'flexible', noDup: true };
+    let shiritoriWords = [{ word: 'API', memo: 'スタート用語', by: 'SYSTEM' }];
+    let shiritoriNUsed = 0;
+    let shiritoriTimeLeft = 90;
+    let shiritoriIsGameOver = false;
+
+    function stopShiritoriTimer() {
+      if (shiritoriTimerId) { clearInterval(shiritoriTimerId); shiritoriTimerId = null; }
+      document.getElementById('shiritori-timer-badge')?.classList.remove('timer-danger');
+    }
+
+    function triggerShiritoriGameOver(reason, broadcast = true) {
+      shiritoriIsGameOver = true;
+      stopShiritoriTimer();
+      const overlay = document.getElementById('shiritori-gameover-overlay');
+      const panel = document.getElementById('shiritori-gameover-panel');
+      const reasonEl = document.getElementById('shiritori-gameover-reason');
+      const turnsEl = document.getElementById('shiritori-gameover-turns');
+      if (reasonEl) reasonEl.textContent = reason;
+      if (turnsEl) turnsEl.textContent = String(Math.max(0, shiritoriWords.length - 1));
+      if (overlay) {
+        overlay.classList.remove('hidden');
+        if (panel) {
+          panel.classList.remove('gameover-panel-pop', 'gameover-shake');
+          void panel.offsetWidth;
+          panel.classList.add('gameover-panel-pop', 'gameover-shake');
+        }
+      }
+      showShiritoriStatus(reason, 'error');
+      renderShiritoriCard();
+      if (broadcast && roomCode) {
+        updateDoc(doc(db, 'rooms', roomCode), {
+          shiritoriGameOver: true,
+          shiritoriGameOverReason: reason
+        });
+      }
+    }
+
+    function resetShiritoriTimer() {
+      stopShiritoriTimer();
+      if (shiritoriIsGameOver) return;
+      const statusEl = document.getElementById('shiritori-status');
+      if (statusEl && statusEl.textContent.includes('時間切れ')) {
+        statusEl.classList.add('hidden');
+      }
+      shiritoriTimeLeft = Number(shiritoriRules.timeLimit) || 90;
+      document.getElementById('shiritori-timer-text').textContent = shiritoriTimeLeft;
+      document.getElementById('shiritori-timer-bar').style.width = '100%';
+      shiritoriTimerId = setInterval(() => {
+        if (!roomCode && !soloMode) {
+          stopShiritoriTimer();
+          return;
+        }
+        shiritoriTimeLeft--;
+        const clamped = Math.max(0, shiritoriTimeLeft);
+        document.getElementById('shiritori-timer-text').textContent = clamped;
+        document.getElementById('shiritori-timer-bar').style.width = `${(clamped / (Number(shiritoriRules.timeLimit) || 90)) * 100}%`;
+        const timerBadge = document.getElementById('shiritori-timer-badge');
+        if (timerBadge) timerBadge.classList.toggle('timer-danger', clamped <= 10 && clamped > 0);
+        if (clamped <= 0) {
+          triggerShiritoriGameOver('時間切れ！ゲームオーバーです。', Boolean(roomCode));
+        }
+      }, 1000);
+    }
+
+    function syncRuleInputs() {
+      document.getElementById('rule-time-limit').value = String(shiritoriRules.timeLimit);
+      document.getElementById('rule-match-mode').value = shiritoriRules.matchMode;
+      document.getElementById('rule-no-dup').checked = Boolean(shiritoriRules.noDup);
+    }
+
+    document.querySelectorAll('.shiritori-rule-input').forEach((inp) => {
+      inp.addEventListener('change', () => {
+        shiritoriRules = {
+          timeLimit: Number(document.getElementById('rule-time-limit').value),
+          nLimit: 0,
+          matchMode: document.getElementById('rule-match-mode').value,
+          noDup: document.getElementById('rule-no-dup').checked
+        };
+        if (roomCode) updateDoc(doc(db, 'rooms', roomCode), { rules: shiritoriRules });
+      });
+    });
+
+    function getNextCandidates(word) {
+      const normalized = toKatakana(word);
+      const last = normalized.slice(-1);
+      if (shiritoriRules.matchMode === 'free') return [];
+      // 「ン」で終わったら次は「N」からスタートするものを探す
+      if (last === 'ン') return ['N'];
+      if (shiritoriRules.matchMode === 'flexible' && alphabetReadingMap[last]) {
+        const list = [...alphabetReadingMap[last]];
+        // 読みが難しそうな場合のフォールバックとして「1文字前」も候補に追加
+        if (normalized.length >= 2) {
+          const prevChar = normalized.slice(-2, -1);
+          if (prevChar && !list.includes(prevChar)) list.push(prevChar);
+        }
+        return list;
+      }
+      return [last];
+    }
+
+    function checkShiritoriConnection(prevWord, nextWord) {
+      if (shiritoriRules.matchMode === 'free') return { ok: true, reason: '' };
+      const kanjiOrNumRegex = /[\u4E00-\u9FFF々〆ヵヶ0-9０-９]/;
+      const pLast = toKatakana(prevWord).slice(-1);
+      const nFirst = toKatakana(nextWord).charAt(0);
+      // 前の単語の末尾、または次の単語の先頭が漢字・数字ならそのままOKにする
+      if (kanjiOrNumRegex.test(pLast) || kanjiOrNumRegex.test(nFirst)) {
+        return { ok: true, reason: '' };
+      }
+      const cands = getNextCandidates(prevWord);
+      if (cands.includes(nFirst)) return { ok: true, reason: '' };
+      return { ok: false, reason: `「${cands.join(' / ')}」から始まる言葉を入力してね！` };
+    }
+
+    function renderShiritoriCard() {
+      const latest = shiritoriWords[shiritoriWords.length - 1] || { word: 'API', memo: '', by: 'SYSTEM' };
+      const lastChar = toKatakana(latest.word).slice(-1);
+      const kanjiOrNumRegex = /[\u4E00-\u9FFF々〆ヵヶ0-9０-９]/;
+      const cands = getNextCandidates(latest.word);
+      const hintText = shiritoriRules.matchMode === 'free'
+        ? '完全フリー（何でもOK）'
+        : lastChar === 'ン'
+          ? '「ん」が出た！次は「N」からスタート！'
+          : kanjiOrNumRegex.test(lastChar)
+            ? '次は「何でもOK！（読みで自由に）」'
+            : `次は「${cands.join(' / ')}」`;
+
+      document.getElementById('shiritori-turn-count').textContent = Math.max(0, shiritoriWords.length - 1);
+
+      const latestCard = document.getElementById('shiritori-latest-card');
+      latestCard.classList.remove('word-pop');
+      void latestCard.offsetWidth;
+      latestCard.classList.add('word-pop');
+      latestCard.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-bold text-slate-500 dark:text-slate-400">現在の単語（${escapeHtml(latest.by || 'SYSTEM')}）</span>
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20">
+            ${escapeHtml(hintText)}
+          </span>
+        </div>
+        <div class="text-3xl sm:text-4xl font-black tracking-tight">${escapeHtml(latest.word)}</div>
+        ${latest.memo ? `<p class="text-xs text-slate-600 dark:text-slate-400 mt-2">💬 ${escapeHtml(latest.memo)}</p>` : ''}
+      `;
+
+      // オンライン対戦時：参加メンバーの順番バーを更新 & 厳格な入力ロック判定
+      const orderBar = document.getElementById('shiritori-turn-order');
+      let isMyTurnBlocked = false;
+      let waitingMemberName = '相手';
+
+      if (roomCode && currentRoomMembers.length >= 2) {
+        const ordered = [...currentRoomMembers].sort((a, b) => a.id.localeCompare(b.id));
+        const turnIdx = (Math.max(0, shiritoriWords.length - 1)) % ordered.length;
+        const activeMember = ordered[turnIdx];
+        const isMyTurn = activeMember && activeMember.id === playerId;
+        isMyTurnBlocked = !isMyTurn;
+        waitingMemberName = activeMember?.name || '相手';
+
+        if (orderBar) {
+          orderBar.classList.remove('hidden');
+          orderBar.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="text-[11px] font-extrabold tracking-wider text-slate-500 dark:text-slate-400">
+                <i class="fa-solid fa-arrow-right-arrow-left mr-1 text-teal-500"></i>入力の順番
+              </span>
+              <span class="text-xs font-black ${isMyTurn ? 'text-teal-600 dark:text-teal-400' : 'text-slate-500 dark:text-slate-400'}">
+                ${isMyTurn ? '✨ あなたの番です！' : `${escapeHtml(waitingMemberName)}さんの番`}
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${ordered.map((m, idx) => {
+                const active = idx === turnIdx;
+                return `
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-all ${
+                    active
+                      ? 'bg-gradient-to-r from-teal-500 to-cyan-500 text-white shadow-sm turn-active-badge'
+                      : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                  }">
+                    ${active ? '<i class="fa-solid fa-pen text-[10px]"></i>' : ''}${escapeHtml(m.name)}${m.id === playerId ? '（あなた）' : ''}
+                  </span>
+                  ${idx < ordered.length - 1 ? '<i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>' : ''}
+                `;
+              }).join('')}
+            </div>
+          `;
+        }
+      } else {
+        if (orderBar) orderBar.classList.add('hidden');
+      }
+      // オンライン対戦時：自分の番以外、またはゲームオーバー時は入力欄・メモ欄・送信ボタンを無効化する
+      const disabledAll = isMyTurnBlocked || shiritoriIsGameOver;
+      const inputEl = document.getElementById('shiritori-input');
+      const memoEl = document.getElementById('shiritori-memo');
+      const submitBtn = document.getElementById('shiritori-submit-btn');
+      if (inputEl && memoEl && submitBtn) {
+        inputEl.disabled = disabledAll;
+        memoEl.disabled = disabledAll;
+        submitBtn.disabled = disabledAll;
+        submitBtn.classList.toggle('opacity-50', disabledAll);
+        submitBtn.classList.toggle('cursor-not-allowed', disabledAll);
+        submitBtn.innerHTML = shiritoriIsGameOver
+          ? 'ゲーム終了'
+          : isMyTurnBlocked
+            ? `${escapeHtml(waitingMemberName)}さんの入力待ち…`
+            : 'つなげる <i class="fa-solid fa-paper-plane ml-1.5"></i>';
+      }
+    }
+
+    function showShiritoriStatus(msg, type = 'success') {
+      const el = document.getElementById('shiritori-status');
+      el.classList.remove('hidden', 'bg-emerald-500/10', 'text-emerald-700', 'border-emerald-500/20', 'bg-rose-500/10', 'text-rose-700', 'border-rose-500/20');
+      if (type === 'error') el.classList.add('bg-rose-500/10', 'text-rose-700', 'border-rose-500/20');
+      else el.classList.add('bg-emerald-500/10', 'text-emerald-700', 'border-emerald-500/20');
+      el.textContent = msg;
+    }
+
+    function startShiritoriSolo() {
+      shiritoriIsGameOver = false;
+      shiritoriWords = [{ word: 'API', memo: 'スタート用語', by: 'SYSTEM' }];
+      shiritoriNUsed = 0;
+      const inputEl = document.getElementById('shiritori-input');
+      const memoEl = document.getElementById('shiritori-memo');
+      if (inputEl) inputEl.value = '';
+      if (memoEl) memoEl.value = '';
+      document.getElementById('shiritori-gameover-overlay')?.classList.add('hidden');
+      document.getElementById('shiritori-status')?.classList.add('hidden');
+      renderShiritoriCard();
+      resetShiritoriTimer();
+    }
+
+    document.getElementById('shiritori-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (shiritoriIsGameOver) return;
+      if (roomCode && currentRoomMembers.length >= 2) {
+        const ordered = [...currentRoomMembers].sort((a, b) => a.id.localeCompare(b.id));
+        const turnIdx = (Math.max(0, shiritoriWords.length - 1)) % ordered.length;
+        const activeMember = ordered[turnIdx];
+        if (!activeMember || activeMember.id !== playerId) {
+          return showShiritoriStatus(`${activeMember?.name || '相手'}さんの番です。少し待ってね！`, 'error');
+        }
+      }
+      const input = document.getElementById('shiritori-input');
+      const memoEl = document.getElementById('shiritori-memo');
+      const word = input.value.trim();
+      const memo = memoEl.value.trim();
+      if (!word) return;
+
+      const prev = shiritoriWords[shiritoriWords.length - 1].word;
+      if (shiritoriRules.noDup && shiritoriWords.some((w) => w.word === word)) {
+        return showShiritoriStatus(`「${word}」はもう出たよ！別の言葉を入力してね。`, 'error');
+      }
+      const conn = checkShiritoriConnection(prev, word);
+      if (!conn.ok) return showShiritoriStatus(conn.reason, 'error');
+
+      if (toKatakana(word).slice(-1) === 'ン') {
+        shiritoriWords.push({ word, memo, by: playerName || '名無しさん', byId: playerId });
+        input.value = '';
+        memoEl.value = '';
+        if (roomCode) {
+          await updateDoc(doc(db, 'rooms', roomCode), {
+            shiritoriWords,
+            nUsed: 1,
+            shiritoriGameOver: true,
+            shiritoriGameOverReason: `「${word}」で「ん」がついたため、ゲームオーバー！`
+          });
+        }
+        return triggerShiritoriGameOver(`「${word}」で「ん」がついたため、ゲームオーバー！`, false);
+      }
+
+      showShiritoriStatus(`「${word}」をつなげました！`, 'success');
+      shiritoriWords.push({ word, memo, by: playerName || '名無しさん', byId: playerId });
+      input.value = '';
+      memoEl.value = '';
+      renderShiritoriCard();
+      resetShiritoriTimer();
+      launchConfetti(14);
+      if (roomCode) await updateDoc(doc(db, 'rooms', roomCode), { shiritoriWords, nUsed: 0 });
+    });
+
+    document.getElementById('shiritori-reset-btn').addEventListener('click', () => {
+      startShiritoriSolo();
+      if (roomCode) {
+        updateDoc(doc(db, 'rooms', roomCode), {
+          shiritoriWords: [{ word: 'API', memo: 'スタート用語', by: 'SYSTEM' }],
+          nUsed: 0,
+          shiritoriGameOver: false,
+          shiritoriGameOverReason: '',
+          shiritoriStatus: 'playing'
+        });
+      }
+    });
+
+    document.getElementById('join-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fb = document.getElementById('join-feedback');
+      fb.classList.remove('hidden');
+      fb.textContent = '送信ありがとうございました！（デモのため実際の送信は行われていません）';
+      e.target.reset();
+    });
+
+    loadQuizFromSheet();
+    initFirebase();
+  </script>
+
+  <!-- 独立ブロック：IT用語フラッシュカード（シンプルUI・検索＆スプレッドシート連携） -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Googleスプレッドシートを「ウェブに公開（CSV形式）」したURLをここに貼ると自動で単語を読み込みます。
+      // 1行目のヘッダーは「term, desc」（A列に単語、B列に説明）にしてください。
+      const DEFAULT_FLASHCARD_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQy_EIfn2wYQJpHqrbGllRoA0UI5QdQOezn5fd_7KFayOw0IJJr50bD72a6hbl03moG7B1EoeVF45Kf/pub?output=csv";
+
+      let fcData = [
+        { term: 'API', desc: 'ソフトやサービス同士がデータをやり取りするための「窓口（ルール）」のこと。' },
+        { term: 'Git / GitHub', desc: 'コードの変更履歴を保存・共有できる仕組み。間違えても過去の状態に戻せる。' },
+        { term: 'UI / UX', desc: 'UIは「画面の見た目や操作しやすさ」、UXは「使って得られる体験や満足感」。' },
+        { term: 'キャッシュ', desc: '一度読み込んだデータを一時保存しておき、次に表示するときを速くする仕組み。' },
+        { term: 'DX（デジタルトランスフォーメーション）', desc: 'ITやデジタル技術を活用して、業務やビジネスモデルそのものを新しく変革すること。' },
+        { term: 'CIA（情報セキュリティの3要素）', desc: '機密性（Confidentiality）・完全性（Integrity）・可用性（Availability）の3つ。' },
+        { term: 'フィッシング', desc: '本物そっくりの偽サイトに誘導し、IDやパスワードなどを盗み取る攻撃手法。' },
+        { term: 'SLA', desc: 'サービス提供者と利用者で交わす、通信速度や稼働率などの「品質保証の約束」。' },
+        { term: 'スタック（LIFO）', desc: '最後に入れたデータを最初に取り出す（後入れ先出し）データ構造。' },
+        { term: 'キュー（FIFO）', desc: '最初に入れたデータを最初に取り出す（先入れ先出し）データ構造。行列のイメージ。' },
+        { term: 'IPv4', desc: '32ビット（約43億個）で表されるインターネット上の住所。枯渇が課題となっている。' },
+        { term: '正規化', desc: 'データベースの重複や矛盾を減らして、管理しやすく整える設計手順。' }
+      ];
+
+      let fcList = [...fcData];
+      let fcIndex = 0;
+      let fcFlipped = false;
+
+      const cardEl = document.getElementById('fc-card');
+      const badgeEl = document.getElementById('fc-side-badge');
+      const termEl = document.getElementById('fc-term');
+      const descEl = document.getElementById('fc-desc');
+      const progressEl = document.getElementById('fc-progress');
+      const searchInput = document.getElementById('fc-search-input');
+
+      function parseFcCsvLine(line) {
+        const result = [];
+        let current = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') {
+              current += '"';
+              i++;
+            } else {
+              inQuotes = !inQuotes;
+            }
+          } else if (ch === ',' && !inQuotes) {
+            result.push(current.trim());
+            current = '';
+          } else {
+            current += ch;
+          }
+        }
+        result.push(current.trim());
+        return result;
+      }
+
+      async function loadFlashcardsFromSheet() {
+        const url = DEFAULT_FLASHCARD_SHEET_CSV_URL.trim();
+        if (!url) return;
+        try {
+          const sep = url.includes('?') ? '&' : '?';
+          const res = await fetch(`${url}${sep}t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const text = await res.text();
+          const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
+          if (lines.length < 2) return;
+
+          const loaded = [];
+          for (let i = 1; i < lines.length; i++) {
+            const cols = parseFcCsvLine(lines[i]);
+            if (cols.length < 2) continue;
+            const [term, desc] = cols;
+            if (!term || !desc) continue;
+            loaded.push({ term, desc });
+          }
+
+          if (loaded.length > 0) {
+            fcData = loaded;
+            applyFcFilter();
+          }
+        } catch (err) {
+          console.warn('フラッシュカード用スプレッドシートの読み込みに失敗したため、内蔵データを使用します:', err);
+        }
+      }
+
+      function applyFcFilter() {
+        const keyword = (searchInput?.value || '').trim().toLowerCase();
+        fcList = keyword
+          ? fcData.filter((item) =>
+              item.term.toLowerCase().includes(keyword) ||
+              item.desc.toLowerCase().includes(keyword)
+            )
+          : [...fcData];
+        fcIndex = 0;
+        fcFlipped = false;
+        renderFlashcard();
+      }
+
+      function renderFlashcard() {
+        if (!termEl || !descEl || !badgeEl || !progressEl) return;
+        if (fcList.length === 0) {
+          progressEl.textContent = '0 / 0';
+          badgeEl.textContent = '検索結果';
+          badgeEl.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-200 dark:bg-slate-800 text-slate-500 mb-3';
+          termEl.textContent = '該当する単語がありません';
+          termEl.classList.remove('hidden');
+          descEl.classList.add('hidden');
+          return;
+        }
+        const item = fcList[fcIndex];
+        progressEl.textContent = `${fcIndex + 1} / ${fcList.length}`;
+        if (fcFlipped) {
+          badgeEl.textContent = '説明（タップで用語に戻す）';
+          badgeEl.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 mb-3';
+          termEl.classList.add('hidden');
+          descEl.textContent = item.desc;
+          descEl.classList.remove('hidden');
+        } else {
+          badgeEl.textContent = '用語（タップで説明を見る）';
+          badgeEl.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-blue-500/10 text-blue-600 dark:text-blue-400 mb-3';
+          termEl.textContent = item.term;
+          termEl.classList.remove('hidden');
+          descEl.classList.add('hidden');
+        }
+      }
+
+      cardEl?.addEventListener('click', () => {
+        if (fcList.length === 0) return;
+        fcFlipped = !fcFlipped;
+        cardEl.classList.remove('fc-flip-pop');
+        void cardEl.offsetWidth;
+        cardEl.classList.add('fc-flip-pop');
+        renderFlashcard();
+      });
+
+      document.getElementById('fc-prev-btn')?.addEventListener('click', () => {
+        if (fcList.length === 0) return;
+        fcIndex = (fcIndex - 1 + fcList.length) % fcList.length;
+        fcFlipped = false;
+        renderFlashcard();
+      });
+
+      document.getElementById('fc-next-btn')?.addEventListener('click', () => {
+        if (fcList.length === 0) return;
+        fcIndex = (fcIndex + 1) % fcList.length;
+        fcFlipped = false;
+        renderFlashcard();
+      });
+
+      document.getElementById('fc-shuffle-btn')?.addEventListener('click', () => {
+        if (fcList.length <= 1) return;
+        fcList = [...fcList].sort(() => Math.random() - 0.5);
+        fcIndex = 0;
+        fcFlipped = false;
+        renderFlashcard();
+      });
+
+      searchInput?.addEventListener('input', applyFcFilter);
+
+      renderFlashcard();
+      loadFlashcardsFromSheet();
+    });
+  </script>
+
+  <!-- 独立ブロック：スクロール連動フェードイン＆カードホバー演出（既存JSと非干渉） -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const clubCardSelectors = [
+        '#page-home .grid > div',
+        '#quiz-waiting-area',
+        '#quiz-card-wrapper',
+        '#quiz-scoreboard-wrapper',
+        '#shiritori-waiting-area',
+        '#shiritori-card-wrapper',
+        '#page-join .rounded-3xl'
+      ];
+
+      const clubRevealTargets = document.querySelectorAll(clubCardSelectors.join(', '));
+
+      clubRevealTargets.forEach((clubEl, clubIdx) => {
+        clubEl.classList.add('club-reveal');
+        if (clubEl.closest('#page-home .grid')) {
+          clubEl.classList.add('club-hover-card', `club-reveal-delay-${(clubIdx % 3) + 1}`);
+        }
+      });
+
+      if ('IntersectionObserver' in window) {
+        const clubObserver = new IntersectionObserver(
+          (clubEntries) => {
+            clubEntries.forEach((clubEntry) => {
+              if (clubEntry.isIntersecting) {
+                clubEntry.target.classList.add('is-visible');
+                clubObserver.unobserve(clubEntry.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: '0px 0px -24px 0px' }
+        );
+
+        clubRevealTargets.forEach((clubEl) => clubObserver.observe(clubEl));
+      } else {
+        clubRevealTargets.forEach((clubEl) => clubEl.classList.add('is-visible'));
+      }
+    });
+  </script>
+</body>
+</html>
